@@ -1,0 +1,52 @@
+# Checks issue titles and commit titles on main in every repository of the organization.
+# Rulesets only run workflows on pull requests, so this runs on a schedule instead.
+# The token comes from the "ranqia-conventions" GitHub App, installed on all repositories.
+name: Conventions sweep
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      lookback_minutes:
+        description: How far back to look, in minutes
+        default: "30"
+      dry_run:
+        description: Print what it would do without writing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conventions-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: Issue titles and commits on main
+    # Skips until the GitHub App is set up.
+    if: vars.CONVENTIONS_APP_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Get an organization token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.CONVENTIONS_APP_ID }}
+          private-key: ${{ secrets.CONVENTIONS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Check the titles
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+          LOOKBACK_MINUTES: ${{ inputs.lookback_minutes || '30' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: bash .github/scripts/conventions-sweep.sh
