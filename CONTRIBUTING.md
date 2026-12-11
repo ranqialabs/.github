@@ -15,7 +15,7 @@ Issues, branches, pull requests and commits follow [Conventional Commits](https:
 
 The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci` and `revert`. Branches also accept `release/` and `hotfix/`. The scope is optional. A `!` after the type marks a breaking change.
 
-The `PR title, branch and commits` check reads the pull request title, its branch and each of its commits. It accepts the `Merge ...`, `Revert "..."` and `fixup!` commits that Git and GitHub write. It skips pull requests opened by bots. Two more checks run in each repository through the `Conventions` workflow. An issue with a title outside the format gets the `needs-title` label, and the label goes away when someone fixes the title. A squash commit on `main` with a title outside the format fails the `Squash commit follows Conventional Commits` check, and the check comments on the pull request.
+The `PR title, branch and commits` check reads the pull request title, its branch and each of its commits. It accepts the `Merge ...`, `Revert "..."` and `fixup!` commits that Git and GitHub write. It skips pull requests opened by bots. The `Conventions sweep` workflow in this repository runs every 15 minutes over the whole organization. An issue with a title outside the format gets the `needs-title` label and one comment, and the label goes away when someone fixes the title. A commit on `main` with a title outside the format gets one comment on its pull request.
 
 ## Merging into main
 
