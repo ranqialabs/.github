@@ -1,6 +1,6 @@
 # How code reaches main at RanqIA
 
-These rules apply to every repository in the `ranqialabs` organization. The organization rulesets enforce them. Owners see them in *Settings > Repository > Rulesets*.
+These rules apply to every repository in the `ranqialabs` organization. Organization rulesets enforce them.
 
 ## Names
 
@@ -15,27 +15,19 @@ Issues, branches, pull requests and commits follow [Conventional Commits](https:
 
 The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci` and `revert`. Branches also accept `release/` and `hotfix/`. The scope is optional. A `!` after the type marks a breaking change.
 
-The `PR title, branch and commits` check reads the pull request title, its branch and each of its commits. It accepts the `Merge ...`, `Revert "..."` and `fixup!` commits that Git and GitHub write. It skips pull requests opened by bots. The `Conventions sweep` workflow in this repository runs every 15 minutes over the whole organization. An issue with a title outside the format gets the `needs-title` label and one comment, and the label goes away when someone fixes the title. A commit on `main` with a title outside the format gets one comment on its pull request.
+The `PR title, branch and commits` check enforces the format on pull requests. It skips pull requests opened by bots.
 
 ## Merging into main
 
-- Every change to `main` goes through a pull request. Nobody can push to `main` directly, force push it or delete it.
-- A pull request needs 1 approval from someone other than its author and the last person to push to it. A new commit dismisses the approval. Every conversation must be resolved before the merge.
-- Only approvals from `@ranqialabs/core` count. In `dorothy-api`, approvals from `@ranqialabs/dorothy-api-reviewers` count too.
-- Changes to `.github/`, Terraform files, migrations and Dockerfiles need an approval from `@ranqialabs/core`.
-- The branch must be up to date with `main` and its required checks must pass. Use *Update branch* with rebase. The required checks of each repository live in the ruleset `CI: <repository>`.
-- Pull requests merge by squash only. The pull request title becomes the commit title and the description becomes the commit body, so write the description for the history. GitHub deletes the branch after the merge, and the history of `main` stays linear.
+- Every change goes through a pull request. Nobody pushes to `main`, force pushes it or deletes it.
+- A pull request needs 1 approval from someone other than its author. A new commit dismisses the approval, and every conversation must be resolved.
+- The branch must be up to date with `main`, and its checks must pass.
+- Pull requests merge by squash. The title becomes the commit title and the description becomes the commit body.
 
 ## Who merges
 
-- Organization owners merge into `main` in every repository.
-- In `dorothy-api`, members of `@ranqialabs/dorothy-api-reviewers` merge too.
-- An author can merge their own pull request once someone else approved it.
+Organization owners merge in every repository. Members of the `mergers` team merge in the repositories where the team has write access. An owner can merge without an approval for a hotfix, from a `hotfix/...` branch.
 
 ## Release tags
 
-Only organization owners and GitHub Actions create, move or delete tags that start with `v`, because those tags trigger deploys.
-
-## Exceptions
-
-Organization owners can merge a pull request that does not meet these rules, for a hotfix when no reviewer is available. Name its branch `hotfix/...`. They can only do it through a pull request, never by pushing to `main`, and the audit log records it.
+Only organization owners create, move or delete tags that start with `v`.
