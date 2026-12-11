@@ -1,6 +1,6 @@
-# Reusable: each repository calls it on issues opened or edited.
-# An issue whose title is outside the convention gets the label "needs-title" and one comment;
-# once the title is fixed, the label goes away.
+# Reusable workflow. Each repository calls it when an issue is opened or edited.
+# An issue whose title is outside the format gets the "needs-title" label and one comment.
+# The label goes away once the title is fixed.
 name: issue-title
 
 on:
@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Title follows the convention
+      - name: Title follows the format
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.issue.number }}
           TITLE: ${{ github.event.issue.title }}
           LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
@@ -25,17 +25,22 @@ jobs:
           set -euo pipefail
           types='feat|fix|docs|style|refactor|perf|test|chore|build|ci|revert'
           header="^(${types})(\([^)]+\))?!?: .+"
+          labelled=false
+          if [[ ",$LABELS," == *",needs-title,"* ]]; then
+            labelled=true
+          fi
+
           if [[ "$TITLE" =~ $header ]]; then
             echo "ok: $TITLE"
-            if [[ ",$LABELS," == *",needs-title,"* ]]; then
-              gh issue edit "$NUMBER" -R "$REPO" --remove-label needs-title
+            if [ "$labelled" = true ]; then
+              gh issue edit "$NUMBER" --remove-label needs-title
             fi
             exit 0
           fi
-          echo "::warning::'$TITLE' is outside the convention."
-          if [[ ",$LABELS," != *",needs-title,"* ]]; then
-            gh label create needs-title -R "$REPO" --color d93f0b \
-              --description "Title outside type(scope): subject" --force
-            gh issue edit "$NUMBER" -R "$REPO" --add-label needs-title
-            gh issue comment "$NUMBER" -R "$REPO" --body "O título precisa seguir \`type(scope): assunto\`, com type em \`${types//|/, }\`. Por exemplo: \`fix(api): recusar o cupom vencido\`. Ao corrigir o título, o label \`needs-title\` sai sozinho. Regras: https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
+
+          echo "::warning::'$TITLE' is outside the format type(scope): subject."
+          if [ "$labelled" = false ]; then
+            gh label create needs-title --color d93f0b --description "Title outside type(scope): subject" --force
+            gh issue edit "$NUMBER" --add-label needs-title
+            gh issue comment "$NUMBER" --body "The title must follow \`type(scope): subject\`, for example \`fix(api): reject the expired coupon\`. The types are ${types//|/, }. The \`needs-title\` label goes away when the title is fixed. Rules: https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
           fi

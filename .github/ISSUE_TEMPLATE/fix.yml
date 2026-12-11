@@ -1,21 +1,21 @@
 name: Bug
-description: Algo que deveria funcionar e não funciona
+description: Something that should work and does not
 title: "fix: "
 body:
   - type: textarea
-    id: acontece
+    id: actual
     attributes:
-      label: O que acontece
-      description: Com o erro, o log ou o link do alerta.
+      label: What happens
+      description: Include the error, the log or the alert link.
     validations:
       required: true
   - type: textarea
-    id: esperado
+    id: expected
     attributes:
-      label: O que deveria acontecer
+      label: What should happen
     validations:
       required: true
   - type: textarea
-    id: reproduzir
+    id: steps
     attributes:
-      label: Como reproduzir
+      label: How to reproduce

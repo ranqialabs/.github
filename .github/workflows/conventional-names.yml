@@ -1,7 +1,7 @@
-# Required by the organization ruleset "main-guard" on every repository.
-# Checks that the pull request title, its branch and each of its commits follow
+# The organization ruleset "main-guard" requires this workflow on every repository.
+# It checks that the pull request title, its branch and each of its commits follow
 # Conventional Commits. The title becomes the squash commit on main.
-# Ruleset workflows ignore event filters, so every check happens in the script.
+# Ruleset workflows ignore event filters, so the script decides what to skip.
 name: conventional-names
 
 on:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Title, branch and commits follow the convention
+      - name: Title, branch and commits follow the format
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
@@ -29,44 +29,47 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT" != "pull_request" ]; then
-            echo "Not a pull request ($EVENT): nothing to check."
+            echo "The $EVENT event has no pull request to check."
             exit 0
           fi
           if [ "$AUTHOR_TYPE" = "Bot" ]; then
-            echo "Opened by a bot: its names are the bot's to choose."
+            echo "A bot opened this pull request, so its names are not checked."
             exit 0
           fi
 
           types='feat|fix|docs|style|refactor|perf|test|chore|build|ci|revert'
           header="^(${types})(\([^)]+\))?!?: .+"
-          branch="^(${types}|release|hotfix)/[a-z0-9][a-z0-9._/-]*$"
           revert='^Revert ".+"'
+          git_generated='^(Merge |(fixup|squash|amend)! )'
+          branch_name="^(${types}|release|hotfix)/[a-z0-9][a-z0-9._/-]*$"
+          revert_branch='^revert-[0-9]+-'
           failed=0
 
           if [[ "$TITLE" =~ $header || "$TITLE" =~ $revert ]]; then
-            echo "ok     title   $TITLE"
+            echo "ok  title   $TITLE"
           else
-            echo "::error title=Pull request title::'$TITLE' must look like 'type(scope): subject', type in ${types}."
+            echo "::error title=Pull request title::'$TITLE' must follow 'type(scope): subject'. The types are $types."
             failed=1
           fi
 
-          if [[ "$BRANCH" =~ $branch || "$BRANCH" =~ ^revert-[0-9]+- ]]; then
-            echo "ok     branch  $BRANCH"
+          if [[ "$BRANCH" =~ $branch_name || "$BRANCH" =~ $revert_branch ]]; then
+            echo "ok  branch  $BRANCH"
           else
-            echo "::error title=Branch name::'$BRANCH' must look like 'type/short-slug' in lowercase, type in ${types}|release|hotfix."
+            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug'. The types are $types, release and hotfix."
             failed=1
           fi
 
+          subjects=$(gh api "repos/$REPO/pulls/$NUMBER/commits" --paginate --jq '.[].commit.message | split("\n")[0]')
           while IFS= read -r subject; do
-            if [[ "$subject" =~ $header || "$subject" =~ $revert || "$subject" =~ ^Merge\  || "$subject" =~ ^(fixup|squash|amend)!\  ]]; then
-              echo "ok     commit  $subject"
+            if [[ "$subject" =~ $header || "$subject" =~ $revert || "$subject" =~ $git_generated ]]; then
+              echo "ok  commit  $subject"
             else
-              echo "::error title=Commit message::'$subject' must look like 'type(scope): subject'. Reword it with git rebase -i."
+              echo "::error title=Commit message::'$subject' must follow 'type(scope): subject'. Reword it with git rebase -i."
               failed=1
             fi
-          done < <(gh api "repos/$REPO/pulls/$NUMBER/commits" --paginate --jq '.[].commit.message | split("\n")[0]')
+          done <<< "$subjects"
 
           if [ "$failed" = 1 ]; then
-            echo "See https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
+            echo "Rules: https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
             exit 1
           fi

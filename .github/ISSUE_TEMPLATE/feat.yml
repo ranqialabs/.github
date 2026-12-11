@@ -1,22 +1,22 @@
 name: Feature
-description: Algo novo que o produto passa a fazer
+description: Something new the product starts doing
 title: "feat: "
 body:
   - type: textarea
-    id: contexto
+    id: context
     attributes:
-      label: Contexto
-      description: Por que isso importa agora, e de onde veio o pedido.
+      label: Context
+      description: Why this matters now, and who asked for it.
     validations:
       required: true
   - type: textarea
-    id: fazer
+    id: work
     attributes:
-      label: O que fazer
+      label: What to do
     validations:
       required: true
   - type: textarea
-    id: pronto
+    id: done
     attributes:
-      label: Pronto quando
-      description: Como saber que acabou.
+      label: Done when
+      description: How we know it is finished.

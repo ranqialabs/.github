@@ -1,30 +1,30 @@
-# Como o código entra nos repositórios da RanqIA
+# How code reaches main at RanqIA
 
-Vale para todos os repositórios da organização `ranqialabs`, pelo ruleset da organização `main-guard`.
+These rules apply to every repository in the `ranqialabs` organization. The organization ruleset `main-guard` enforces them.
 
-## Nomes
+## Names
 
-Issue, branch, pull request e commit seguem [Conventional Commits](https://www.conventionalcommits.org/).
+Issues, branches, pull requests and commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
-| O quê | Formato | Exemplo |
+| Item | Format | Example |
 |---|---|---|
-| Issue | `type(scope): assunto` | `fix(api): recusar o cupom vencido` |
-| Branch | `type/slug-em-minusculas` | `fix/cupom-vencido` |
-| Pull request | `type(scope): assunto` | `fix(api): recusar o cupom vencido` |
-| Commit | `type(scope): assunto` | `fix(api): recusar o cupom vencido` |
+| Issue | `type(scope): subject` | `fix(api): reject the expired coupon` |
+| Branch | `type/lowercase-slug` | `fix/expired-coupon` |
+| Pull request | `type(scope): subject` | `fix(api): reject the expired coupon` |
+| Commit | `type(scope): subject` | `fix(api): reject the expired coupon` |
 
-Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`, `revert`. Branch aceita também `release/` e `hotfix/`. O escopo é opcional, e `!` depois do tipo marca uma quebra de compatibilidade.
+The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci` and `revert`. Branches also accept `release/` and `hotfix/`. The scope is optional. A `!` after the type marks a breaking change.
 
-O check `conventional-names` confere o título, a branch e cada commit do pull request. Commits `Merge ...`, `Revert "..."` e `fixup!` passam. Pull requests abertos por bots não são conferidos. Issue fora do padrão ganha o label `needs-title` até o título ser corrigido.
+The `conventional-names` check reads the pull request title, its branch and each of its commits. It accepts the `Merge ...`, `Revert "..."` and `fixup!` commits that Git and GitHub write. It skips pull requests opened by bots. An issue with a title outside the format gets the `needs-title` label, and the label goes away when someone fixes the title.
 
-## Entrar na main
+## Merging into main
 
-- Nada entra na `main` sem pull request: sem push direto, sem force push, sem apagar a branch.
-- Um pull request precisa de **1 aprovação** de outra pessoa com acesso de escrita. A aprovação cai se entrar commit novo, e todas as conversas precisam estar resolvidas.
-- Mudanças em caminhos sensíveis precisam da aprovação do time `@ranqialabs/core`: `.github/`, Terraform, migrations e Dockerfiles.
-- A branch precisa estar **atualizada com a main** e com os checks verdes. Use *Update branch* com rebase.
-- O merge é só **squash**: o título do pull request vira o título do commit, e a descrição vira o corpo. Escreva a descrição pensando no histórico. A branch é apagada depois do merge.
+- Every change to `main` goes through a pull request. Nobody can push to `main` directly, force push it or delete it.
+- A pull request needs 1 approval from another person with write access. A new commit dismisses the approval. Every conversation must be resolved before the merge.
+- Changes to `.github/`, Terraform files, migrations and Dockerfiles need an approval from `@ranqialabs/core`.
+- The branch must be up to date with `main` and its checks must pass. Use *Update branch* with rebase.
+- Pull requests merge by squash only. The pull request title becomes the commit title and the description becomes the commit body, so write the description for the history. GitHub deletes the branch after the merge.
 
-## Exceções
+## Exceptions
 
-Os owners da organização podem mergear um pull request sem cumprir as regras quando não houver revisor disponível. É sempre por pull request, nunca por push direto, e fica registrado no audit log.
+Organization owners can merge a pull request that does not meet these rules when no reviewer is available. They can only do it through a pull request, never by pushing to `main`, and the audit log records it.
