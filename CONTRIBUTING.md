@@ -28,7 +28,8 @@ The `conventional-names` check reads the pull request title, its branch and each
 ## Who merges
 
 - Organization owners merge into `main` in every repository.
-- In `dorothy-api`, members of the `dorothy` team can also merge an approved pull request that an owner opened. A pull request that a team member opened waits for an owner to merge it, and the `merge-owner` check fails until then.
+- Members of the `mergers` team can also merge, in the repositories where they have write access, an approved pull request that an owner opened.
+- A pull request opened by someone who is not an owner waits for an owner to merge it. The `merge-owner` check fails on it until then.
 
 ## Exceptions
 
