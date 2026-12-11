@@ -1,6 +1,6 @@
-# The organization ruleset "merge-owner" requires this workflow on repositories where
-# someone who is not an owner can merge. It fails when an author outside MERGE_OWNERS
-# opened the pull request, so only an owner merges it, through the ruleset bypass.
+# The organization ruleset "main-guard" requires this workflow on every repository.
+# It fails when an author outside MERGE_OWNERS opened the pull request, so only an
+# owner merges it, through the ruleset bypass.
 # MERGE_OWNERS is an organization variable with comma-separated logins.
 name: merge-owner
 
@@ -27,7 +27,7 @@ jobs:
             exit 0
           fi
           if [[ ",$MERGE_OWNERS," == *",$AUTHOR,"* ]]; then
-            echo "$AUTHOR is an owner, so a reviewer with merge access can merge this pull request."
+            echo "$AUTHOR is an owner, so a member of the mergers team can merge this pull request."
             exit 0
           fi
           echo "::error title=Owner merge::$AUTHOR opened this pull request, so only an owner ($MERGE_OWNERS) can merge it."
