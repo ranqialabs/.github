@@ -25,6 +25,11 @@ The `conventional-names` check reads the pull request title, its branch and each
 - The branch must be up to date with `main` and its checks must pass. Use *Update branch* with rebase.
 - Pull requests merge by squash only. The pull request title becomes the commit title and the description becomes the commit body, so write the description for the history. GitHub deletes the branch after the merge.
 
+## Who merges
+
+- Organization owners merge into `main` in every repository.
+- In `dorothy-api`, members of the `dorothy` team can also merge an approved pull request that an owner opened. A pull request that a team member opened waits for an owner to merge it, and the `merge-owner` check fails until then.
+
 ## Exceptions
 
 Organization owners can merge a pull request that does not meet these rules when no reviewer is available. They can only do it through a pull request, never by pushing to `main`, and the audit log records it.
