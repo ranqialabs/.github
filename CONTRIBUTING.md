@@ -26,7 +26,7 @@ The `PR title, branch and commits` check enforces the format on pull requests. I
 
 ## Who merges
 
-Organization owners merge in every repository. Members of the `mergers` team merge in the repositories where the team has write access. An owner can merge without an approval for a hotfix, from a `hotfix/...` branch.
+Organization owners merge in every repository. The branch protection of `main` in each repository lists anyone else who merges there. An owner can merge without an approval for a hotfix, from a `hotfix/...` branch.
 
 ## Release tags
 
