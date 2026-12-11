@@ -26,6 +26,8 @@ concurrency:
 jobs:
   sweep:
     name: Issue titles and commits on main
+    # Skips until the GitHub App is set up.
+    if: vars.CONVENTIONS_APP_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
