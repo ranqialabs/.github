@@ -1,0 +1,21 @@
+name: Bug
+description: Algo que deveria funcionar e não funciona
+title: "fix: "
+body:
+  - type: textarea
+    id: acontece
+    attributes:
+      label: O que acontece
+      description: Com o erro, o log ou o link do alerta.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir

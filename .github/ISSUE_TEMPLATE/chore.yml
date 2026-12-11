@@ -1,0 +1,19 @@
+name: Tarefa técnica
+description: chore, refactor, perf, docs, ci ou build
+title: "chore: "
+body:
+  - type: markdown
+    attributes:
+      value: Troque o tipo no título se for refactor, perf, docs, ci, build ou test.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+    validations:
+      required: true
+  - type: textarea
+    id: fazer
+    attributes:
+      label: O que fazer
+    validations:
+      required: true
