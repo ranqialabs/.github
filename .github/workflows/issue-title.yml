@@ -1,7 +1,7 @@
 # Reusable workflow. Each repository calls it when an issue is opened or edited.
 # An issue whose title is outside the format gets the "needs-title" label and one comment.
 # The label goes away once the title is fixed.
-name: issue-title
+name: Issue title
 
 on:
   workflow_call:
@@ -10,11 +10,12 @@ permissions:
   issues: write
 
 jobs:
-  issue-title:
+  title:
+    name: Title follows Conventional Commits
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Title follows the format
+      - name: Check the title
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
