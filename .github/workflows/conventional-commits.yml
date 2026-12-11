@@ -1,0 +1,76 @@
+# The organization ruleset "Protect main" requires this workflow on every repository.
+# It checks that the pull request title, its branch and each of its commits follow
+# Conventional Commits. The title becomes the squash commit on main.
+# Ruleset workflows ignore event filters, so the script decides what to skip.
+name: Conventional Commits
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pull-request:
+    name: PR title, branch and commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the title, branch and commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "The $EVENT event has no pull request to check."
+            exit 0
+          fi
+          if [ "$AUTHOR_TYPE" = "Bot" ]; then
+            echo "A bot opened this pull request, so its names are not checked."
+            exit 0
+          fi
+
+          types='feat|fix|docs|style|refactor|perf|test|chore|build|ci|revert'
+          header="^(${types})(\([^)]+\))?!?: .+"
+          revert='^Revert ".+"'
+          git_generated='^(Merge |(fixup|squash|amend)! )'
+          branch_name="^(${types}|release|hotfix)/[a-z0-9][a-z0-9._/-]*$"
+          revert_branch='^revert-[0-9]+-'
+          failed=0
+
+          if [[ "$TITLE" =~ $header || "$TITLE" =~ $revert ]]; then
+            echo "ok  title   $TITLE"
+          else
+            echo "::error title=Pull request title::'$TITLE' must follow 'type(scope): subject'. The types are $types."
+            failed=1
+          fi
+
+          if [[ "$BRANCH" =~ $branch_name || "$BRANCH" =~ $revert_branch ]]; then
+            echo "ok  branch  $BRANCH"
+          else
+            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug'. The types are $types, release and hotfix."
+            failed=1
+          fi
+
+          subjects=$(gh api "repos/$REPO/pulls/$NUMBER/commits" --paginate --jq '.[].commit.message | split("\n")[0]')
+          while IFS= read -r subject; do
+            if [[ "$subject" =~ $header || "$subject" =~ $revert || "$subject" =~ $git_generated ]]; then
+              echo "ok  commit  $subject"
+            else
+              echo "::error title=Commit message::'$subject' must follow 'type(scope): subject'. Reword it with git rebase -i."
+              failed=1
+            fi
+          done <<< "$subjects"
+
+          if [ "$failed" = 1 ]; then
+            echo "Rules: https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
+            exit 1
+          fi

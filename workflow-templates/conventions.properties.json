@@ -1,0 +1,6 @@
+{
+  "name": "Conventions",
+  "description": "Checks issue titles and the commit titles on main against Conventional Commits.",
+  "iconName": "octicon checklist",
+  "categories": ["Automation"]
+}
