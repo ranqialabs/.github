@@ -44,6 +44,7 @@ jobs:
           git_generated='^(Merge |(fixup|squash|amend)! )'
           branch_name="^(${types}|release|hotfix)/[a-z0-9][a-z0-9._/-]*$"
           revert_branch='^revert-[0-9]+-'
+          promotion_branch='^dev$'
           failed=0
 
           if [[ "$TITLE" =~ $header || "$TITLE" =~ $revert ]]; then
@@ -53,10 +54,10 @@ jobs:
             failed=1
           fi
 
-          if [[ "$BRANCH" =~ $branch_name || "$BRANCH" =~ $revert_branch ]]; then
+          if [[ "$BRANCH" =~ $branch_name || "$BRANCH" =~ $revert_branch || "$BRANCH" =~ $promotion_branch ]]; then
             echo "ok  branch  $BRANCH"
           else
-            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug'. The types are $types, release and hotfix."
+            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug'. The types are $types, release and hotfix, and dev for a promotion PR."
             failed=1
           fi
 
@@ -71,6 +72,6 @@ jobs:
           done <<< "$subjects"
 
           if [ "$failed" = 1 ]; then
-            echo "Rules: https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md"
+            echo "Rules: https://docs.ranqia.io/engineering/github/#names"
             exit 1
           fi
