@@ -26,7 +26,7 @@ The `PR title, branch and commits` check enforces the format on pull requests. I
 
 ## Who merges
 
-Organization owners merge in every repository. The branch protection of `main` in each repository lists anyone else who merges there. An owner can merge without an approval for a hotfix, from a `hotfix/...` branch.
+Write access to a repository lets someone open pull requests, approve other people's pull requests and merge approved ones. Nobody approves their own pull request. Only organization owners can bypass these rules, for a hotfix from a `hotfix/...` branch.
 
 ## Release tags
 
