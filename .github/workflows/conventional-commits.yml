@@ -24,7 +24,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
           AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
         run: |
@@ -37,6 +36,10 @@ jobs:
             echo "A bot opened this pull request, so its names are not checked."
             exit 0
           fi
+
+          # Read now, not from the event: a ruleset workflow never runs on `edited`, and a re-run
+          # replays the event it started from, so after a title edit only this sees the new one.
+          TITLE=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .title)
 
           types='feat|fix|docs|style|refactor|perf|test|chore|build|ci|revert'
           header="^(${types})(\([^)]+\))?!?: .+"
