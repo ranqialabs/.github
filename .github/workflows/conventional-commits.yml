@@ -60,7 +60,7 @@ jobs:
           if [[ "$BRANCH" =~ $branch_name || "$BRANCH" =~ $revert_branch || "$BRANCH" =~ $promotion_branch ]]; then
             echo "ok  branch  $BRANCH"
           else
-            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug'. The types are $types, release and hotfix, and dev for a promotion PR."
+            echo "::error title=Branch name::'$BRANCH' must follow 'type/lowercase-slug', named after the change and not after who made it. The types are $types, release and hotfix, and dev for a promotion PR. Rename it on GitHub, which keeps the pull request, then close and reopen the pull request: https://docs.ranqia.io/engineering/github/#names"
             failed=1
           fi
 
