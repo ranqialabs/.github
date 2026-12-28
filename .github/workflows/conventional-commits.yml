@@ -15,7 +15,9 @@ permissions:
 jobs:
   pull-request:
     name: PR title, branch and commits
-    runs-on: ubuntu-latest
+    # 1 CPU, at a third of ubuntu-latest's price per minute. This runs on every push to every pull
+    # request of the organization, and only calls the GitHub CLI.
+    runs-on: ubuntu-slim
     timeout-minutes: 3
     steps:
       - name: Check the title, branch and commits
